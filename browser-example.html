@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>js-remove-unneeded-exif - Browser Example</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .upload-section {
+      border: 2px dashed #ddd;
+      border-radius: 8px;
+      padding: 40px;
+      text-align: center;
+      margin-bottom: 30px;
+      transition: border-color 0.3s;
+    }
+
+    .upload-section:hover {
+      border-color: #667eea;
+    }
+
+    .upload-section.dragover {
+      border-color: #667eea;
+      background: #f0f4ff;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .upload-btn {
+      background: #667eea;
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .upload-btn:hover {
+      background: #5568d3;
+    }
+
+    .controls {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .control-group {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+    }
+
+    .process-btn {
+      background: #28a745;
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .process-btn:hover {
+      background: #218838;
+    }
+
+    .process-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .results {
+      display: none;
+      margin-top: 30px;
+    }
+
+    .results.active {
+      display: block;
+    }
+
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .image-card {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .image-card h3 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    .image-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+
+    .metadata {
+      background: white;
+      padding: 15px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .metadata p {
+      margin: 5px 0;
+      color: #555;
+    }
+
+    .metadata strong {
+      color: #333;
+    }
+
+    .download-btn {
+      background: #007bff;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.3s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .download-btn:hover {
+      background: #0056b3;
+    }
+
+    .status {
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      display: block;
+    }
+
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      display: block;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .loading.active {
+      display: block;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🖼️ Remove EXIF Data</h1>
+    <p class="subtitle">Remove all EXIF metadata from images while preserving rotation - works entirely in your browser!</p>
+
+    <div id="status" class="status"></div>
+
+    <div class="upload-section" id="uploadSection">
+      <p style="margin-bottom: 15px; color: #666;">Drag and drop an image here, or</p>
+      <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+        Choose Image
+      </button>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp">
+      <p style="margin-top: 10px; color: #999; font-size: 14px;">Supported formats: JPEG, PNG, WebP</p>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label for="quality">Quality: <span id="qualityValue">92</span>%</label>
+        <input type="range" id="quality" min="10" max="100" value="92">
+      </div>
+      <div class="control-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="keepOrientation" checked>
+          <label for="keepOrientation" style="margin: 0;">Preserve Orientation</label>
+        </div>
+      </div>
+      <button class="process-btn" id="processBtn" disabled>Remove EXIF</button>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Processing image...</p>
+    </div>
+
+    <div class="results" id="results">
+      <div class="image-grid">
+        <div class="image-card">
+          <h3>Original Image</h3>
+          <img id="originalPreview" alt="Original">
+          <div class="metadata" id="originalMetadata"></div>
+        </div>
+        <div class="image-card">
+          <h3>Cleaned Image</h3>
+          <img id="cleanedPreview" alt="Cleaned">
+          <div class="metadata" id="cleanedMetadata"></div>
+          <div style="margin-top: 15px;">
+            <a id="downloadLink" class="download-btn">Download Cleaned Image</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="browser.js"></script>
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const uploadSection = document.getElementById('uploadSection');
+    const qualityInput = document.getElementById('quality');
+    const qualityValue = document.getElementById('qualityValue');
+    const keepOrientationInput = document.getElementById('keepOrientation');
+    const processBtn = document.getElementById('processBtn');
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results');
+    const status = document.getElementById('status');
+
+    let selectedFile = null;
+
+    // Update quality display
+    qualityInput.addEventListener('input', () => {
+      qualityValue.textContent = qualityInput.value;
+    });
+
+    // File input change
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        selectedFile = e.target.files[0];
+        processBtn.disabled = false;
+        showStatus('', '');
+      }
+    });
+
+    // Drag and drop
+    uploadSection.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadSection.classList.add('dragover');
+    });
+
+    uploadSection.addEventListener('dragleave', () => {
+      uploadSection.classList.remove('dragover');
+    });
+
+    uploadSection.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadSection.classList.remove('dragover');
+      
+      if (e.dataTransfer.files.length > 0) {
+        selectedFile = e.dataTransfer.files[0];
+        processBtn.disabled = false;
+        showStatus('', '');
+      }
+    });
+
+    // Process button
+    processBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+
+      try {
+        loading.classList.add('active');
+        results.classList.remove('active');
+        showStatus('', '');
+
+        // Get options
+        const options = {
+          keepOrientation: keepOrientationInput.checked,
+          quality: parseInt(qualityInput.value) / 100
+        };
+
+        // Get original metadata
+        const originalMetadata = await getExifMetadata(selectedFile);
+        displayMetadata('originalMetadata', originalMetadata);
+        
+        // Show original preview
+        const originalUrl = URL.createObjectURL(selectedFile);
+        document.getElementById('originalPreview').src = originalUrl;
+
+        // Remove EXIF
+        const cleanedBlob = await removeExifKeepRotation(selectedFile, options);
+
+        // Get cleaned metadata
+        const cleanedMetadata = await getExifMetadata(cleanedBlob);
+        displayMetadata('cleanedMetadata', cleanedMetadata);
+
+        // Show cleaned preview
+        const cleanedUrl = URL.createObjectURL(cleanedBlob);
+        document.getElementById('cleanedPreview').src = cleanedUrl;
+
+        // Setup download link
+        const downloadLink = document.getElementById('downloadLink');
+        downloadLink.href = cleanedUrl;
+        downloadLink.download = 'cleaned-' + selectedFile.name;
+
+        // Show results
+        loading.classList.remove('active');
+        results.classList.add('active');
+        
+        showStatus('success', `✅ EXIF removed successfully! Removed ${originalMetadata.exifSize} bytes of metadata.`);
+
+      } catch (error) {
+        loading.classList.remove('active');
+        showStatus('error', `❌ Error: ${error.message}`);
+        console.error('Error:', error);
+      }
+    });
+
+    function displayMetadata(elementId, metadata) {
+      const element = document.getElementById(elementId);
+      element.innerHTML = `
+        <p><strong>Format:</strong> ${metadata.format}</p>
+        <p><strong>Size:</strong> ${metadata.width}x${metadata.height}</p>
+        <p><strong>Orientation:</strong> ${metadata.orientation}</p>
+        <p><strong>Has EXIF:</strong> ${metadata.hasExif ? 'Yes' : 'No'}</p>
+        <p><strong>EXIF Size:</strong> ${metadata.exifSize} bytes</p>
+      `;
+    }
+
+    function showStatus(type, message) {
+      status.className = 'status ' + type;
+      status.textContent = message;
+    }
+  </script>
+</body>
+</html>

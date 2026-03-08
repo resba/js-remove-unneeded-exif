@@ -1,0 +1,68 @@
+{
+  "name": "js-remove-unneeded-exif",
+  "version": "1.0.0",
+  "description": "A JavaScript plugin that removes all EXIF data from images while preserving rotation/orientation. Works in both Node.js and browser environments.",
+  "main": "index.js",
+  "browser": "browser.js",
+  "types": "index.d.ts",
+  "scripts": {
+    "test": "node test.js",
+    "example": "node example.js",
+    "prepublishOnly": "npm test",
+    "prepack": "npm test",
+    "version:patch": "npm version patch && git push --follow-tags",
+    "version:minor": "npm version minor && git push --follow-tags",
+    "version:major": "npm version major && git push --follow-tags",
+    "publish:beta": "npm publish --tag beta",
+    "publish:public": "npm publish --access public"
+  },
+  "keywords": [
+    "exif",
+    "image",
+    "metadata",
+    "privacy",
+    "rotation",
+    "orientation",
+    "clean",
+    "strip",
+    "remove",
+    "jpeg",
+    "png",
+    "webp",
+    "photo",
+    "sharp",
+    "browser",
+    "client-side",
+    "canvas"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "bugs": {
+    "url": ""
+  },
+  "homepage": "",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "files": [
+    "index.js",
+    "browser.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE",
+    "QUICKSTART.md"
+  ],
+  "dependencies": {
+    "sharp": "^0.33.0"
+  },
+  "devDependencies": {},
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ]
+}
